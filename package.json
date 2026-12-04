@@ -1,0 +1,16 @@
+{
+  "name": "animearena",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @animearena/server & npm run dev -w @animearena/web",
+    "build": "npm run build -w @animearena/web && npm run build -w @animearena/server",
+    "start": "npm run start -w @animearena/server",
+    "migrate": "npm run migrate -w @animearena/server",
+    "seed": "npm run seed -w @animearena/server",
+    "test": "npm run test -w @animearena/server",
+    "test:e2e": "npm run test:e2e -w @animearena/web",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
