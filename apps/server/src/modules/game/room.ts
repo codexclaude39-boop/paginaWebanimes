@@ -84,6 +84,8 @@ export class Room {
   /** per-member disconnect timers (only cleared on reconnect or close) */
   private memberTimers = new Set<NodeJS.Timeout>();
   private closed = false;
+  /** true while start() is selecting questions (prevents a double start between awaits) */
+  private starting = false;
 
   constructor(
     public id: string,
@@ -133,7 +135,7 @@ export class Room {
   join(user: PublicUser, socketId: string): RoomStateSnapshot {
     let m = this.members.get(user.id);
     if (!m) {
-      if (this.phase !== 'lobby' && this.phase !== 'finished') throw new GameError('La partida ya ha comenzado');
+      if ((this.phase !== 'lobby' && this.phase !== 'finished') || this.starting) throw new GameError('La partida ya ha comenzado');
       if (this.isFull) throw new GameError('La sala está llena (máximo 10 jugadores)');
       m = { user, ready: false, connected: true, abandoned: false, sockets: new Set(), disconnectTimer: null, joinedAt: Date.now() };
       this.members.set(user.id, m);
@@ -278,7 +280,16 @@ export class Room {
 
   async start(userId: string) {
     if (userId !== this.hostId) throw new GameError('Solo el anfitrión puede empezar la partida');
-    if (this.phase !== 'lobby') throw new GameError('La partida ya ha comenzado');
+    if (this.phase !== 'lobby' || this.starting) throw new GameError('La partida ya ha comenzado');
+    this.starting = true;
+    try {
+      await this.doStart();
+    } finally {
+      this.starting = false;
+    }
+  }
+
+  private async doStart() {
     const players = [...this.members.values()].filter((m) => m.connected);
     const notReady = players.filter((m) => m.user.id !== this.hostId && !m.ready);
     if (notReady.length) throw new GameError(`Faltan jugadores por prepararse: ${notReady.map((m) => m.user.username).join(', ')}`);
@@ -455,12 +466,16 @@ export class Room {
     return { ms };
   }
 
-  /** Players the round is still waiting for: connected, not abandoned, not eliminated. */
+  /**
+   * Players the round is still waiting for: not abandoned, not eliminated. A player who has just lost the connection
+   * is still expected (they may come back within the grace period); the round then ends at the server deadline or
+   * as soon as they are declared abandoned.
+   */
   private expectedNow(): Set<string> {
     const m = this.match!;
     return new Set(
       [...this.members.values()]
-        .filter((x) => x.connected && !x.abandoned && m.states.has(x.user.id) && !m.states.get(x.user.id)!.eliminated)
+        .filter((x) => !x.abandoned && m.states.has(x.user.id) && !m.states.get(x.user.id)!.eliminated)
         .map((x) => x.user.id),
     );
   }

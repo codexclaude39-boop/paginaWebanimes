@@ -120,7 +120,7 @@ export function applyRound(states: Map<string, PlayerState>, answers: RoundAnswe
         s.floor++;
         s.maxFloor = Math.max(s.maxFloor, s.floor);
       } else {
-        s.floor = Math.max(0, s.floor - 1);
+        // fall back to the last safe landing (floors 0, 3, 6…); on a landing you keep your floor
         s.floor -= s.floor % 3;
       }
     }

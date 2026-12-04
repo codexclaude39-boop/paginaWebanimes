@@ -46,7 +46,9 @@ function reference(q: { arc: string | null; season: string | null; episode: stri
  */
 export function buildRound(p: PickedRound): BuiltRound {
   const q = p.question;
-  const base = { type: q.type, prompt: q.prompt, animeId: q.anime_id, category: q.category, difficulty: q.difficulty };
+  // The round plays at the slot difficulty (the room's choice, or the escalated step in tower/survival):
+  // timer and points depend on it, even if the closest available question was catalogued one level away.
+  const base = { type: q.type, prompt: q.prompt, animeId: q.anime_id, category: q.category, difficulty: p.slot.difficulty };
   const solBase = { explanation: q.explanation, source: q.source, reference: reference(q) };
 
   if (q.type === 'mcq') {

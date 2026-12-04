@@ -62,7 +62,7 @@ export const MODE_INFO: Record<GameMode, ModeInfo> = {
   tower: {
     id: 'tower', number: 3, name: 'Torre de personajes', tagline: 'Sube piso a piso',
     description: 'Cada pregunta es un piso de una torre sobre personajes. La dificultad aumenta a medida que subes.',
-    rules: ['Cada acierto te sube un piso.', 'Cada piso multiplica tus puntos (+15 % por piso).', 'Si fallas caes al último rellano (cada 3 pisos).', 'La dificultad sube por tramos durante la partida.'],
+    rules: ['Cada acierto te sube un piso.', 'Cada piso multiplica tus puntos (+15 % por piso).', 'Si fallas caes al último rellano (pisos 3, 6, 9…) y pierdes la racha.', 'La dificultad sube por tramos durante la partida.'],
     scoring: 'Puntos × (1 + 0,15 × piso actual).',
     types: ['mcq'], categories: ['character', 'ability', 'relationship', 'character_clues', 'quote'], timeFactor: 1, icon: '🗼', accent: '#f59e0b',
   },

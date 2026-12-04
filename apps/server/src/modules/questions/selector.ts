@@ -66,7 +66,7 @@ export async function loadCandidates(p: SelectParams): Promise<Candidate[]> {
   );
 }
 
-const DIFF_DISTANCE_WEIGHT = [1, 0.15, 0.02, 0.005];
+const DIFF_DISTANCE_WEIGHT = [1, 0.05, 0.004, 0.001];
 
 export function candidateWeight(c: Candidate, slot: Slot, ctx: { players: number; roomHistory: Set<string>; animeCounts: Map<string, number>; chosen: Candidate[] }) {
   if (c.type !== slot.type) return 0;
