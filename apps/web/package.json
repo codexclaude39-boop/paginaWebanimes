@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p .",
-    "test:e2e": "playwright test --trace off"
+    "test:e2e": "node e2e/run.mjs"
   },
   "dependencies": {
     "framer-motion": "^15.0.0",

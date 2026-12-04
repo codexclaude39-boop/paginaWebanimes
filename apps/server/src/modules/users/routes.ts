@@ -9,13 +9,22 @@ import { isValidTimezone } from '../../lib/time.js';
 import { requireAuth } from '../auth/session.js';
 import { evaluateUnlocks, ownsCosmetic } from '../progression/cosmetics.js';
 import { getMe, getProfile } from './service.js';
-import { avatarSvg } from '../progression/catalog.js';
+import { ACHIEVEMENTS, COSMETICS, avatarSvg, describeRule } from '../progression/catalog.js';
 import { rankFromMmr } from '@animearena/shared';
 
 export const usersRouter = Router();
 export const assetsRouter = Router();
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 } });
+
+// Public cosmetic catalogue (frames, covers, badges…): lets the client render any player's look
+assetsRouter.get('/catalog', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.json({
+    cosmetics: COSMETICS.map((c) => ({ kind: c.kind, key: c.key, name: c.name, description: c.description, style: c.style ?? null, unlock: describeRule(c.unlock) })),
+    achievements: ACHIEVEMENTS,
+  });
+});
 
 // Generated avatar assets (original artwork, safe to distribute)
 assetsRouter.get('/avatars/:file', (req, res) => {

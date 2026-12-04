@@ -6,3 +6,5 @@ apps/server/uploads
 test-results
 playwright-report
 *.log
+apps/web/e2e/screens
+apps/web/e2e/.uploads
