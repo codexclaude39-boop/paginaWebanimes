@@ -15,34 +15,49 @@ La arquitectura y el modelo de datos están en [`docs/ARQUITECTURA.md`](docs/ARQ
 
 ## Requisitos
 
-- Node.js 22+
-- PostgreSQL 16 con la extensión `pg_trgm` (detección de duplicados)
+- [Node.js 22+](https://nodejs.org)
+- PostgreSQL 16. La forma más sencilla es [Docker Desktop](https://www.docker.com/products/docker-desktop/), que la arranca con un comando. También sirve una instalación normal de PostgreSQL (incluye la extensión `pg_trgm`).
 
-## Puesta en marcha
+## Puesta en marcha (Windows, macOS o Linux)
+
+```bash
+git clone -b claude/wonderful-pascal-cgvaq1 https://github.com/codexclaude39-boop/paginaWebanimes.git
+```
+
+```bash
+cd paginaWebanimes
+```
+
+```bash
+docker compose up -d
+```
 
 ```bash
 npm install
 ```
 
 ```bash
-createdb animearena
+npm run setup
 ```
-
-```bash
-cp apps/server/.env.example apps/server/.env
-```
-
-```bash
-npm run seed
-```
-
-`seed` aplica las migraciones e inserta el catálogo verificado (10 animes, 366 preguntas con su fuente). Se puede ejecutar varias veces: no duplica nada.
 
 ```bash
 npm run dev
 ```
 
-Servidor en `http://localhost:4000` y cliente en `http://localhost:5173`. Sin SMTP configurado, los enlaces de verificación y recuperación se imprimen en la consola del servidor. Para tener una cuenta de administrador, añade su email a `ADMIN_EMAILS` antes de registrarla.
+Abre **http://localhost:5173**.
+
+- `docker compose up -d` arranca PostgreSQL con el usuario y la base de datos que espera la configuración por defecto (`anime`/`anime`, base `animearena`). Los datos se conservan entre reinicios.
+- `npm run setup` crea `apps/server/.env` (si no existe), comprueba la conexión, aplica las migraciones y carga el catálogo verificado (10 animes, 366 preguntas con su fuente). Se puede repetir sin duplicar nada.
+- `npm run dev` arranca el servidor (puerto 4000) y el cliente (puerto 5173). Se detiene con Ctrl+C.
+- Sin SMTP configurado, los enlaces de verificación y recuperación se imprimen en la consola del servidor.
+- Para tener una cuenta de administrador, escribe tu email en `ADMIN_EMAILS` de `apps/server/.env` **antes** de registrarla y reinicia `npm run dev`.
+
+**Sin Docker:** instala PostgreSQL 16, crea el usuario y la base de datos y ajusta `DATABASE_URL` en `apps/server/.env` si usas otros datos:
+
+```sql
+CREATE USER anime WITH PASSWORD 'anime';
+CREATE DATABASE animearena OWNER anime;
+```
 
 ### Producción
 

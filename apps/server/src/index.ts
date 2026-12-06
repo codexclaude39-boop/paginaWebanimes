@@ -30,6 +30,14 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error(e);
+  const code = e?.code ?? e?.errors?.[0]?.code;
+  if (code === 'ECONNREFUSED' || code === 'ENOTFOUND' || code === '28P01' || code === '3D000') {
+    const where = config.databaseUrl.replace(/:[^:@/]+@/, ':****@');
+    const why = code === '28P01' ? 'usuario o contraseña incorrectos' : code === '3D000' ? 'la base de datos no existe' : 'PostgreSQL no responde';
+    console.error(`\n✗ No se puede conectar a la base de datos (${why}): ${where}
+  · Con Docker: ejecuta «docker compose up -d» en la carpeta del proyecto.
+  · Sin Docker: arranca PostgreSQL o corrige DATABASE_URL en apps/server/.env.
+  Después: npm run setup\n`);
+  } else console.error(e);
   process.exit(1);
 });
